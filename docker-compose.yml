@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Servicio de la Base de Datos
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${NAME_DB}
+      MYSQL_USER: ${USER_DB}
+      MYSQL_PASSWORD: ${PASSWORD_DB}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # Servicio de FastAPI
+  web:
+    build: .
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "mysql+pymysql://${USER_DB}:${PASSWORD_DB}:3306/${NAME_DB}"
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
